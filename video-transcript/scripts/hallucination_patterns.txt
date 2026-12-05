@@ -1,0 +1,28 @@
+# Text that Whisper invents over music, applause, noise or silence (it was trained on subtitled online
+# videos, so it "hears" their sign-offs). One regular expression per line, case-insensitive.
+# transcribe.py re-decodes every segment that matches; check_transcript.py lists the ones that remain.
+# Add a line when you meet a new one. A match is only a suspicion: real speech can contain these words.
+
+# English
+subscribe
+thanks? (you )?for watching
+subtitles? by
+Amara\.org
+# Vietnamese
+đăng ký kênh
+Ghiền Mì Gõ
+La La School
+cảm ơn (các bạn|quý vị) đã (xem|theo dõi)
+hẹn gặp lại các bạn
+like (và|and) share
+bấm chuông
+vietsub
+# Other languages (commonly reported)
+terima kasih kerana menonton
+ご視聴ありがとうございました
+字幕由.*提供
+请不吝点赞|請不吝點贊
+시청해 ?주셔서 감사합니다
+Sous-titres (réalisés|faits) par
+Untertitel (der|von|im Auftrag)
+Субтитры (сделал|создавал|делал)
