@@ -94,7 +94,11 @@ Lệnh in ra dòng `PYTHON=<đường dẫn>`. Dùng đúng trình Python đó c
 <python> scripts/transcribe.py "video.mp4" --lang vi,en --out "ket-qua"
 <python> scripts/check_transcript.py "ket-qua" --lang vi,en
 <python> scripts/fix_segments.py "ket-qua" --redo 00:23:58 00:24:37 vi --dry-run
+<python> scripts/fix_segments.py "ket-qua" --rescue vi
 ```
+
+Lệnh cuối dành cho bản ghi họp ồn, nhiều người nói chồng: nó cắt lại các đoạn còn bị chép thành câu quảng cáo
+("Hãy subscribe cho kênh...") theo nhiều cách và giữ phần nghe ra được.
 
 Mỗi script có `--help`. Cách chọn tùy chọn nằm trong `SKILL.md`; các lỗi hay gặp và cách sửa nằm trong
 `references/quality-guide.md` và `references/troubleshooting.md`.
@@ -109,7 +113,7 @@ video-transcript/
 │   ├── setup_env.py                 tạo môi trường Python, in ra trình Python cần dùng
 │   ├── transcribe.py                video/âm thanh → transcript
 │   ├── check_transcript.py          báo cáo các chỗ cần xem lại
-│   ├── fix_segments.py              nhận dạng lại hoặc xóa một khoảng thời gian
+│   ├── fix_segments.py              nhận dạng lại, xóa hoặc cứu một khoảng thời gian
 │   ├── selftest.py                  tự kiểm tra phần logic, không cần mô hình hay âm thanh
 │   ├── _common.py                   phần dùng chung của các script
 │   └── hallucination_patterns.txt   các câu Whisper hay bịa ra; thêm dòng mới khi gặp

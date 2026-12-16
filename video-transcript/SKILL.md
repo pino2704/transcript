@@ -24,7 +24,7 @@ paths, and quote paths that contain spaces.
 | `scripts/setup_env.py` | Creates the Python environment (once per machine) and prints its interpreter |
 | `scripts/transcribe.py` | Video or audio file → `transcript.txt` and `transcript.srt` |
 | `scripts/check_transcript.py` | Lists the places that need a look |
-| `scripts/fix_segments.py` | Decodes chosen time windows again, deletes them, or replaces a misspelled name everywhere |
+| `scripts/fix_segments.py` | Decodes chosen time windows again, deletes them, rescues the places that stay boilerplate, or replaces a misspelled name everywhere |
 | `scripts/hallucination_patterns.txt` | Phrases the model invents over non-speech; add new ones as you meet them |
 | `scripts/selftest.py` | Checks the script logic without model or audio; run it after changing a script or the patterns |
 | `references/quality-guide.md` | Read when the check reports findings or the text looks wrong: each failure pattern with a real example and its fix |
@@ -135,7 +135,7 @@ segment. The report (also saved as `check_report.txt`) has these parts:
 
 | Part | Meaning | What to do |
 |---|---|---|
-| `[boilerplate]` | Text that still reads like a subtitle sign-off ("thanks for watching", "đăng ký kênh") | Invented over music or applause: `--drop` it. Really said by a speaker (a vlog): keep it |
+| `[boilerplate]` | Text that still reads like a subtitle sign-off ("thanks for watching", "đăng ký kênh") | Invented over music or applause: `--drop` it. Invented over speech (a meeting with people talking at once): `--redo` it, then `--rescue` what is left. Really said by a speaker (a vlog): keep it |
 | `[repairs]` | Every place the automatic repair touched, with the text that stands there now | Read each one: right language, does it continue the sentence before it? `SPEECH MAY BE MISSING` means part of the window has no text: `--redo` the uncovered part |
 | `[repeats]` | The same text several times in a row, or a phrase looping | `--redo` the window; `--drop` if it is noise |
 | `[gaps]` | Half a minute or more without text | Usually a break, music or applause. Report the long ones to the user; where speech is likely (mid-talk), probe with a `--redo` dry run. For a short recording look closer with `--gap 10` |
@@ -163,6 +163,11 @@ Probe with `--dry-run` first: it prints the old and the new text with timestamps
   missing (its first timestamp is then the window START, so take the times as approximate). Add
   `--prompt "<greeting, names>" --context` last, for a garbled opening or for names.
 - `--drop START END` deletes noise that was written down as speech.
+- `--rescue LANG` takes no window. It is the last step for boilerplate that sits over real speech and survives
+  `--redo`: it decodes every such place again in short pieces cut several ways and keeps the clean pieces. Run it
+  after the `--redo` attempts and without `--dry-run`: it only replaces text that is certainly wrong, and a dry run
+  takes as long as the real one (6 min 41 s for 8.5 minutes of boilerplate on the test laptop). Read what it wrote:
+  pieces decoded without context come out choppy. What stays empty goes on the list as unclear.
 - The script marks new text that is itself suspect: subtitle boilerplate again, or an echo of your `--prompt`.
   Both mean the window starts on non-speech or the prompt does more harm than good. Move START to where a dry run
   shows real speech, or drop the prompt, and try again.

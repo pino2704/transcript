@@ -24,10 +24,23 @@ assert c.trim_repeat("one two", "three four", "five") == "three four"
 
 bad = c.boilerplate_re()
 for t in ("Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn", "Thanks for watching!",
-          "Cảm ơn các bạn đã theo dõi và hẹn gặp lại.", "Subtitles by the Amara.org community"):
+          "Cảm ơn các bạn đã theo dõi và hẹn gặp lại.", "Subtitles by the Amara.org community",
+          "Các bạn hãy đăng kí cho kênh lalaschool Để không bỏ lỡ những video hấp dẫn"):
     assert bad.search(t), t
-for t in ("Kính thưa quý vị đại biểu", "Thank you very much.", "Xin cảm ơn giáo sư."):
+for t in ("Kính thưa quý vị đại biểu", "Thank you very much.", "Xin cảm ơn giáo sư.",
+          "Sinh viên đăng ký môn học trên cổng thông tin"):
     assert not bad.search(t), t
+
+from fix_segments import pieces, free_part, looping
+assert pieces(0, 25, 10, 0) == [(0, 10), (10, 20), (20, 25)]
+assert pieces(0, 25, 10, 5) == [(0, 5), (5, 15), (15, 25)]
+assert pieces(0, 21, 10, 0) == [(0, 10), (10, 21)]  # no piece under 2.5 s: the last one grows instead
+assert pieces(0, 4, 10, 0) == [(0, 4)]
+assert free_part(9, 19, [[0, 10, "x"]]) == (10, 19)  # starts where the covered piece ends
+assert free_part(10, 20, [[19.5, 30, "x"]]) == (10, 19.5)
+assert free_part(5, 15, [[0, 10, "x"]]) is None  # overlaps by 5 s
+assert free_part(10, 12.5, [[0, 10.8, "x"]]) is None  # under 2 s left
+assert looping("Ngoại truyền thường xuyên " * 8) and not looping("Kính thưa quý vị đại biểu")
 
 assert text_lang("Kính thưa quý vị lãnh đạo các trường đại học", ["vi", "en"]) == "vi"
 assert text_lang("Distinguished leaders of the Ministry of Education", ["vi", "en"]) == "en"

@@ -1,7 +1,8 @@
 # Quality guide
 
 Read this when `check_transcript.py` reports findings or the text looks wrong. All examples come from real runs:
-a 3 h 47 min university forum in Vietnamese and English, and a 4-minute English speech. Names of people and
+a 3 h 47 min university forum in Vietnamese and English, a 4-minute English speech, and a 91-minute Vietnamese
+meeting recorded in a small room. Names of people and
 places in them are replaced by placeholders ("Nguyễn Văn A", "Đại học X").
 
 Contents
@@ -53,7 +54,7 @@ The line has four forms:
 |---|---|---|
 | `'old' -> 'new'` | Real words came out and fill at least half of the window | Read the place all the same: the repair cannot hear, it only prefers clean text |
 | `REVIEW: only N s of M s got text` | Part of the window is still empty | `--redo` the empty part, dry run first |
-| `REVIEW: kept, still reads as boilerplate` | The same text came out every time, so someone may really have said it | A vlogger does say "subscribe to my channel"; a minister at a forum does not. `--drop` the invented ones |
+| `REVIEW: kept, still reads as boilerplate` | The same text came out every time, so someone may really have said it | A vlogger does say "subscribe to my channel"; a minister at a forum does not. `--drop` the invented ones. In a meeting with people talking at once it is usually invented over real speech: see "Boilerplate that will not go away" below |
 | `dropped, no speech there` | Voice detection found no speech in the window | Nothing |
 
 `check_transcript.py` lists the same places under `[repairs]` with the text that stands there now, so nothing
@@ -75,6 +76,28 @@ Not every invented line matches a pattern. During a break the same recording pro
 
 A line that has nothing to do with the event, standing alone inside a long gap, is noise: `--drop` it. When you
 meet a new recurring phrase, add it to `hallucination_patterns.txt`.
+
+### Boilerplate that will not go away
+
+The 91-minute meeting, recorded on one device in a small room with several people often talking at once, is the
+hardest case met so far. After the automatic repair 39 places, 15 minutes in all, still read as boilerplate
+(`REVIEW: kept`), yet a spectrogram showed voice there. What did not help: `--no-vad`, a prompt with `--context`,
+loudness normalization, and voice detection, which marked speech nearly everywhere, good stretches included.
+
+What helped is decoding each place in short pieces (6 to 15 s) cut at several offsets and keeping the pieces that
+come out clean. Every piece sits on its own knife edge, so ten cuts give ten chances. `fix_segments.py --rescue
+LANG` does this for every place that still reads as boilerplate. On the first 30 minutes of the meeting (21
+places, 8.5 minutes), text recovered:
+
+| Repair | Text recovered |
+|---|---|
+| `--redo` of each window | 5.5 min |
+| `--rescue` alone | 5.3 min |
+| `--redo`, then the piece decoding on what was left | 7.2 min |
+
+So `--redo` first, `--rescue` last. Over the whole meeting the pieces recovered 7.8 of the 15 minutes; the rest
+went to the user as unclear gaps. The pieces are decoded without context, so their text is choppier than the rest
+and needs the same careful reading as any repair.
 
 ### Speech in the wrong language
 
@@ -240,6 +263,8 @@ One laptop (RTX 3050 with 4 GB, 16-thread Intel CPU), large-v3; times include lo
 | GPU, `--sequential --context` | 3 min 52 s | 37 s |
 | GPU, default, two languages, two places repaired | 9 min | 2 min 2 s |
 | GPU, default, two languages | 30 min | 2 min 47 s |
+| GPU, default, meeting with many repairs | 91 min | 24 min 38 s |
+| GPU, `fix_segments.py --rescue`, 21 places (8.5 min of boilerplate) | 30 min | 6 min 41 s |
 | CPU only, default | 2 min | 1 min 17 s |
 
 The longer the file, the less the fixed costs count: the 30-minute run came out at about 11 times real time
